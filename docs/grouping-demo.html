@@ -1,0 +1,1169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Listing Lab · eSIM catalogue</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #142f33;
+        --muted: #53696d;
+        --line: #d5dfda;
+        --paper: #f5f6f1;
+        --teal: #006950;
+        --orange: #bd4828;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          15px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Arial,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: white;
+        padding: 8px 13px;
+        font-weight: 600;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--teal);
+        background: #f1faf6;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid #dd7844;
+        outline-offset: 3px;
+      }
+      header {
+        background: var(--ink);
+        color: white;
+      }
+      .wrap {
+        width: min(1350px, 94vw);
+        margin: auto;
+      }
+      header .wrap,
+      .row,
+      .controls,
+      nav,
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header .wrap {
+        min-height: 62px;
+      }
+      header strong {
+        font-size: 20px;
+        letter-spacing: -0.6px;
+      }
+      header small {
+        font-size: 13px;
+        color: #c2d7d2;
+      }
+      header button {
+        padding: 6px 10px;
+        background: transparent;
+        color: #ecfff8;
+        border-color: #507071;
+        font-size: 13px;
+      }
+      header button:hover {
+        background: #224449;
+      }
+      .push {
+        margin-left: auto;
+      }
+      nav {
+        padding: 18px 0;
+        gap: 10px;
+      }
+      nav select {
+        font-size: 14px;
+      }
+      .switch {
+        display: flex;
+        gap: 3px;
+        background: #e2e8e3;
+        padding: 4px;
+        border-radius: 12px;
+      }
+      .switch button {
+        background: none;
+        border: none;
+        padding: 7px 15px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .switch button[aria-pressed='true'] {
+        color: white;
+        background: var(--ink);
+        box-shadow: 0 2px 4px #1233;
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      main {
+        padding-bottom: 28px;
+      }
+      article {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 19px;
+        box-shadow: 0 6px 25px #14393306;
+        overflow: hidden;
+      }
+      .inside {
+        padding: 22px 28px 18px;
+      }
+      .eyebrow {
+        font:
+          700 11px/1.5 ui-monospace,
+          Menlo,
+          monospace;
+        letter-spacing: 1.3px;
+        color: var(--teal);
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 4px 0 7px;
+        font-size: clamp(23px, 2.3vw, 34px);
+        letter-spacing: -1.1px;
+        line-height: 1.14;
+      }
+      p {
+        margin: 0;
+        color: var(--muted);
+      }
+      #story {
+        min-height: 3em;
+        font-size: clamp(14px, 1.14vw, 17px);
+        max-width: 850px;
+      }
+      .intro {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 24px;
+        align-items: center;
+      }
+      #limits {
+        display: flex;
+        gap: 24px;
+        padding-left: 22px;
+        border-left: 1px solid var(--line);
+      }
+      #limits small {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      #limits b {
+        font-size: 23px;
+        letter-spacing: -0.7px;
+      }
+      .stage {
+        margin: 13px 0 14px;
+        overflow: auto;
+        padding: 4px 0;
+      }
+      .chart {
+        min-width: 740px;
+        --label: 102px;
+        position: relative;
+      }
+      .axis {
+        height: 30px;
+        display: grid;
+        grid-template-columns: var(--label) auto;
+        font-size: 12px;
+        font-weight: 650;
+        color: var(--muted);
+      }
+      #days {
+        position: relative;
+      }
+      #days span {
+        position: absolute;
+        text-align: center;
+        transition: left 0.65s;
+      }
+      .core {
+        display: grid;
+        grid-template-columns: var(--label) auto;
+      }
+      #labels {
+        display: grid;
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 650;
+      }
+      #labels div {
+        display: flex;
+        align-items: center;
+      }
+      #matrix {
+        container-type: inline-size;
+        position: relative;
+        height: clamp(205px, 29vh, 310px);
+        isolation: isolate;
+      }
+      .tile,
+      .block {
+        position: absolute;
+        transition:
+          top 0.68s cubic-bezier(0.2, 0.8, 0.2, 1),
+          left 0.68s cubic-bezier(0.2, 0.8, 0.2, 1),
+          width 0.68s,
+          height 0.68s,
+          background-color 0.6s,
+          opacity 0.3s;
+      }
+      .tile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        letter-spacing: -0.35px;
+        border-radius: 5px;
+        cursor: crosshair;
+        animation: enter 0.55s backwards;
+        animation-delay: var(--lag);
+      }
+      .tile:hover {
+        box-shadow: inset 0 0 0 2px var(--ink);
+        z-index: 4;
+      }
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateY(16px) scale(0.7);
+        }
+      }
+      .block {
+        border: 2px solid var(--c);
+        border-radius: 9px;
+        pointer-events: none;
+        z-index: 2;
+        animation: arrive 0.5s both;
+      }
+      @keyframes arrive {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      .block b {
+        position: absolute;
+        left: -4px;
+        top: -7px;
+        background: var(--c);
+        color: white;
+        font-size: 11px;
+        line-height: 18px;
+        width: 18px;
+        border-radius: 5px;
+        text-align: center;
+      }
+      #cut {
+        position: absolute;
+        z-index: 5;
+        background: #db4e25;
+        box-shadow: 0 0 0 2px #fff9;
+        pointer-events: none;
+        border-radius: 5px;
+        transition:
+          left 0.16s,
+          top 0.16s;
+      }
+      #cut:before,
+      #cut:after {
+        content: '';
+        position: absolute;
+        border-radius: 100%;
+        background: inherit;
+        width: 10px;
+        height: 10px;
+        left: calc(50% - 5px);
+        top: calc(50% - 5px);
+      }
+      #cut.v:before {
+        top: -4px;
+      }
+      #cut.v:after {
+        top: calc(100% - 5px);
+      }
+      #cut.h:before {
+        left: -4px;
+      }
+      #cut.h:after {
+        left: calc(100% - 5px);
+      }
+      .legend {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 10px;
+        gap: 8px;
+      }
+      #detail {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      #blocks {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(148px, 100%), 1fr));
+        gap: 8px;
+        min-height: 80px;
+      }
+      .card {
+        background: #f8faf8;
+        text-align: left;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        padding: 9px 12px;
+        font-size: 13px;
+        line-height: 1.55;
+        animation: arrive 0.32s;
+      }
+      .card .key {
+        background: var(--c);
+        display: inline-block;
+        text-align: center;
+        width: 20px;
+        border-radius: 5px;
+        color: white;
+        margin-right: 6px;
+      }
+      .card strong {
+        font-size: 15px;
+      }
+      .card small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .good {
+        color: var(--teal);
+      }
+      .bad {
+        color: var(--orange);
+      }
+      .card.active {
+        border-color: var(--c);
+        box-shadow: inset 0 0 0 1px var(--c);
+      }
+      .controls {
+        background: #f9fbf9;
+        padding: 15px 28px;
+        border-top: 1px solid var(--line);
+        gap: 8px;
+      }
+      .controls button,
+      .controls select {
+        font-size: 14px;
+        min-height: 40px;
+      }
+      #play {
+        min-width: 108px;
+        background: var(--teal);
+        color: white;
+        border-color: var(--teal);
+      }
+      #timeline {
+        flex: 1;
+        display: flex;
+        gap: 5px;
+        min-width: 125px;
+        margin: 0 10px;
+      }
+      #timeline button {
+        padding: 0;
+        position: relative;
+        flex: 1;
+        border: 0;
+        background: none;
+      }
+      #timeline button:before {
+        content: '';
+        display: block;
+        background: #dce4df;
+        height: 7px;
+        border-radius: 8px;
+      }
+      #timeline button.done:before {
+        background: #86c8b9;
+      }
+      #timeline button[aria-current='step']:before {
+        background: var(--teal);
+      }
+      #timeline button:hover:before {
+        background: #df6638;
+      }
+      #position {
+        font-size: 13px;
+        font-weight: 600;
+        min-width: 42px;
+      }
+      footer {
+        display: flex;
+        gap: 16px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        padding: 14px 3px 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      footer b {
+        color: var(--ink);
+      }
+      #counter {
+        font-size: 12px;
+        letter-spacing: 0.3px;
+      }
+      @media (max-height: 800px) and (min-width: 901px) {
+        header .wrap {
+          min-height: 49px;
+        }
+        nav {
+          padding: 10px 0;
+        }
+        .inside {
+          padding: 16px 23px 12px;
+        }
+        .controls {
+          padding: 10px 23px;
+        }
+        .stage {
+          margin: 6px 0 10px;
+        }
+        footer {
+          padding-top: 9px;
+        }
+        #matrix {
+          height: 27vh;
+          min-height: 176px;
+        }
+        h1 {
+          font-size: 26px;
+        }
+      }
+      @media (max-width: 1000px) {
+        .intro {
+          grid-template-columns: 1fr;
+          gap: 6px;
+        }
+        #limits {
+          border: none;
+          padding: 0;
+          gap: 15px;
+        }
+        #limits div {
+          display: flex;
+          align-items: baseline;
+          gap: 5px;
+        }
+        #limits b {
+          font-size: 18px;
+        }
+        #story {
+          min-height: 0;
+        }
+        .inside,
+        .controls {
+          padding: 16px;
+        }
+        nav .push {
+          margin: 0;
+        }
+        header small {
+          display: none;
+        }
+        #blocks {
+          grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        }
+      }
+      @media (max-width: 680px) {
+        .controls {
+          gap: 5px;
+        }
+        .controls button,
+        .controls select {
+          padding: 8px;
+        }
+        #timeline {
+          order: 3;
+          flex-basis: 100%;
+        }
+        #play {
+          min-width: 86px;
+        }
+        #limits {
+          flex-wrap: wrap;
+        }
+        #counter {
+          margin: 0;
+        }
+        .switch {
+          width: 100%;
+        }
+        .switch button {
+          flex: auto;
+        }
+        nav select {
+          padding: 8px;
+        }
+        .chart {
+          --label: 88px;
+        }
+        #labels {
+          position: sticky;
+          left: 0;
+          z-index: 6;
+          background: white;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <svg width="29" height="34" viewBox="0 0 30 34" aria-hidden="true">
+          <path d="M4 1H18L28 11V30Q28 33 25 33H4Q1 33 1 30V4Q1 1 4 1Z" fill="#a5f2cf" />
+          <path
+            d="M8 14h13v12H8zM8 20h13m-7-6v12"
+            fill="none"
+            stroke="#143335"
+            stroke-width="2.2"
+          />
+        </svg>
+        <strong>Listing Lab</strong><small>Travel eSIMs &nbsp; / &nbsp; Catalogue grouping</small>
+        <button id="full" class="push">⛶ &nbsp; Full screen</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <nav>
+        <div class="switch" aria-label="Sales channel">
+          <button data-channel="SHOPEE">Shopee</button><button data-channel="LAZADA">Lazada</button
+          ><button data-channel="WEBSITE">Website</button>
+        </div>
+        <label id="ratioLabel"
+          >Target<select id="ratio">
+            <option value="5">5×</option>
+            <option selected value="">6×</option>
+            <option value="7">7×</option>
+          </select></label
+        >
+        <select class="push" id="country" aria-label="Destination">
+          <option value="CN">China</option>
+          <option value="HK_MO">Hong Kong &amp; Macau</option>
+          <option value="SG">Singapore</option>
+          <option value="TH">Thailand</option>
+          <option value="VN">Vietnam</option>
+        </select>
+        <select id="type" aria-label="Plan">
+          <option value="DAILY_PACK">Daily pass</option>
+          <option value="DATA_PACK">Standard plan</option>
+        </select>
+      </nav>
+      <article>
+        <div class="inside">
+          <div class="intro">
+            <section aria-live="polite">
+              <div class="eyebrow" id="chapter"></div>
+              <h1 id="heading"></h1>
+              <p id="story"></p>
+            </section>
+            <div id="limits"></div>
+          </div>
+          <div class="stage">
+            <div class="chart">
+              <div class="axis">
+                <span>Data / Days</span>
+                <div id="days"></div>
+              </div>
+              <div class="core">
+                <div id="labels"></div>
+                <div id="matrix"></div>
+              </div>
+            </div>
+          </div>
+          <div class="legend">
+            <span id="units">MYR per eSIM</span><span>·</span><span id="detail"></span
+            ><span class="push" id="counter"></span>
+          </div>
+          <div id="blocks"></div>
+        </div>
+        <div class="controls">
+          <button id="play">▶ &nbsp; Play</button
+          ><button id="prev" aria-label="Previous step">←</button
+          ><button id="next" aria-label="Next step">→</button>
+          <div id="timeline"></div>
+          <span id="position"></span>
+          <select id="speed" aria-label="Playback speed">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2">2×</option>
+          </select>
+          <button id="finish">Result</button
+          ><button id="reset" aria-label="Restart" title="Restart">↺</button>
+        </div>
+      </article>
+      <footer>
+        <span id="scope"></span
+        ><span
+          >Space &nbsp; play / pause &nbsp;&nbsp; ← → &nbsp; step &nbsp;&nbsp; R &nbsp;
+          restart</span
+        >
+      </footer>
+    </main>
+    <script id="catalogue" type="application/json">{"totals":{"SHOPEE":35,"LAZADA":11,"WEBSITE":10,"SHOPEE5":42,"SHOPEE7":34},"groups":{"CN-DAILY_PACK":{"data":["1GB","2GB","3GB","Unlimited"],"days":[1,2,3,4,5,6,7,8,9,10,12,15,20,25,30],"prices":[[660,984,1488,1728,2112,2472,2724,3096,3456,3972,4704,5820,7680,9408,11388],[876,1608,2220,2964,3708,4332,4824,5568,6312,6936,8412,10152,13740,17208,20172],[1212,2112,2964,3972,4824,5700,6684,7680,8544,9288,11388,13872,18696,23388,27600],[2052,3804,5484,7308,9144,10968,12288,14040,15792,17556,21060,26328,35100,45336,52656]],"plans":{"SHOPEE":{"tree":["days",2,null,["days",9,["data",2,null,null],["data",2,null,null]]],"candidates":[["days",1,6,648],["days",2,5,744],["days",3,6,648],["days",4,5,798],["days",5,6,686],["days",6,6,624],["days",7,6,608],["days",8,6,616],["days",9,5,744],["days",10,5,776],["days",11,6,642],["days",12,6,686],["days",13,6,616],["days",14,6,656],["data",1,6,662],["data",2,6,624],["data",3,5,860]],"count":5,"computed":1170,"hits":5833},"LAZADA":{"tree":null,"candidates":[],"count":1,"computed":1,"hits":0},"WEBSITE":{"tree":null,"candidates":[],"count":1,"computed":1,"hits":0},"SHOPEE5":{"tree":["data",3,["days",3,null,["days",7,null,["days",11,null,null]]],["days",5,null,null]],"candidates":[["days",1,6,666],["days",2,7,584],["days",3,6,664],["days",4,7,576],["days",5,6,710],["days",6,6,666],["days",7,7,552],["days",8,7,536],["days",9,7,542],["days",10,6,640],["days",11,7,544],["days",12,7,576],["days",13,7,670],["days",14,7,560],["data",1,7,530],["data",2,6,640],["data",3,6,638]],"count":6,"computed":1194,"hits":6879},"SHOPEE7":{"tree":["days",2,null,["days",5,null,["days",8,null,["data",2,null,null]]]],"candidates":[["days",1,5,800],["days",2,5,744],["days",3,5,864],["days",4,5,776],["days",5,5,744],["days",6,6,624],["days",7,5,776],["days",8,5,744],["days",9,5,744],["days",10,5,776],["days",11,6,624],["days",12,5,744],["days",13,5,784],["days",14,6,656],["data",1,5,860],["data",2,6,606],["data",3,5,806]],"count":5,"computed":1138,"hits":4937}}},"CN-DATA_PACK":{"data":["1GB","3GB","5GB","10GB","20GB","30GB","50GB"],"days":[3,5,7,10,15,30],"prices":[[732,876,840,1176,1320,1464],[1824,1896,1980,2052,2124,2196],[2784,2856,2928,3000,3072,3144],[4392,4464,4752,5040,5340,5628],[8040,8772,9504,9876,10236,10608],[11340,12072,12792,13524,14256,14988],[17916,18648,20112,20844,21936,23040]],"plans":{"SHOPEE":{"tree":["data",3,null,null],"candidates":[["days",1,4,650],["days",2,4,500],["days",3,4,450],["days",4,4,500],["days",5,4,650],["data",1,3,684],["data",2,3,612],["data",3,2,900],["data",4,3,612],["data",5,3,612],["data",6,3,684]],"count":2,"computed":576,"hits":1129},"LAZADA":{"tree":null,"candidates":[],"count":1,"computed":1,"hits":0},"WEBSITE":{"tree":null,"candidates":[],"count":1,"computed":1,"hits":0},"SHOPEE5":{"tree":["data",2,null,["data",4,null,null]],"candidates":[["days",1,5,450],["days",2,4,500],["days",3,4,450],["days",4,4,500],["days",5,4,650],["data",1,3,684],["data",2,3,612],["data",3,3,612],["data",4,3,612],["data",5,3,612],["data",6,3,684]],"count":3,"computed":582,"hits":1381},"SHOPEE7":{"tree":["data",3,null,null],"candidates":[["days",1,4,650],["days",2,4,500],["days",3,4,450],["days",4,4,500],["days",5,4,650],["data",1,3,684],["data",2,3,612],["data",3,2,900],["data",4,3,612],["data",5,3,612],["data",6,3,684]],"count":2,"computed":559,"hits":938}}},"HK_MO-DAILY_PACK":{"data":["1GB","2GB","3GB","100GB"],"days":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30],"prices":[[672,984,1236,1488,1764,2016,2244,2568,2892,3108,3408,3720,4032,4344,4656,4968,5280,5592,5892,6204,6516,6828,7140,7452,7764,8064,8376,8688,9000,9312],[876,1344,1860,2484,2976,3564,3984,4548,5124,5688,6264,6828,7392,7608,8148,8688,9228,9780,10320,10860,11400,11952,12492,13032,13572,14124,14664,15204,15744,16296],[984,1764,2484,3204,4008,4656,5436,6204,6984,7764,8532,9312,10080,10860,11484,12252,13008,13500,14244,15000,15744,16500,17244,18000,18744,19500,20244,21000,21744,22500],[1608,2892,4032,5592,6468,7764,8976,10260,11544,12564,13824,15084,16344,17592,18852,19944,21192,22440,23688,24936,26172,27420,28668,29796,31032,32280,33516,34752,36000,37236]],"plans":{"SHOPEE":{"tree":["days",3,null,["data",2,["days",16,null,null],["days",15,null,null]]],"candidates":[["days",1,5,4040],["days",2,5,3472],["days",3,5,3080],["days",4,5,4008],["days",5,5,3544],["days",6,5,3360],["days",7,6,3088],["days",8,5,4216],["days",9,5,3960],["days",10,5,3736],["days",11,5,3544],["days",12,5,3384],["days",13,5,3256],["days",14,5,3160],["days",15,5,3096],["days",16,6,2616],["days",17,6,2544],["days",18,6,2496],["days",19,6,2480],["days",20,5,3288],["days",21,5,3168],["days",22,5,3104],["days",23,5,3104],["days",24,5,3168],["days",25,5,3368],["days",26,5,3530],["days",27,5,3744],["days",28,6,2712],["days",29,6,2872],["data",1,6,2744],["data",2,6,2670],["data",3,5,3728]],"count":5,"computed":4591,"hits":37028},"LAZADA":{"tree":["days",15,null,null],"candidates":[["days",1,3,6744],["days",2,3,6336],["days",3,3,5976],["days",4,3,5664],["days",5,3,5400],["days",6,3,5184],["days",7,3,5016],["days",8,3,4896],["days",9,3,4824],["days",10,3,4800],["days",11,3,4824],["days",12,3,4896],["days",13,3,5016],["days",14,3,5184],["days",15,2,7200],["days",16,3,5184],["days",17,3,5016],["days",18,3,4896],["days",19,3,4824],["days",20,3,4800],["days",21,3,4824],["days",22,3,4896],["days",23,3,5016],["days",24,3,5184],["days",25,3,5400],["days",26,3,5664],["days",27,3,5976],["days",28,3,6336],["days",29,3,6744],["data",1,3,4950],["data",2,2,7200],["data",3,3,4950]],"count":2,"computed":1930,"hits":9011},"WEBSITE":{"tree":null,"candidates":[],"count":1,"computed":1,"hits":0},"SHOPEE5":{"tree":["days",2,null,["data",2,["days",10,null,null],["days",9,null,null]]],"candidates":[["days",1,6,3106],["days",2,5,3880],["days",3,6,3248],["days",4,6,2848],["days",5,6,3794],["days",6,6,3522],["days",7,6,3096],["days",8,6,2936],["days",9,6,2808],["days",10,6,3606],["days",11,6,3384],["days",12,6,3192],["days",13,6,3046],["days",14,6,2922],["days",15,6,2834],["days",16,6,2782],["days",17,6,2766],["days",18,6,2786],["days",19,7,2194],["days",20,7,2200],["days",21,7,2224],["days",22,7,2280],["days",23,6,2760],["days",24,6,2776],["days",25,6,2840],["days",26,6,2952],["days",27,6,3112],["days",28,6,3320],["days",29,6,3576],["data",1,6,2894],["data",2,6,3006],["data",3,6,2826]],"count":5,"computed":4635,"hits":44322},"SHOPEE7":{"tree":["days",3,null,["days",8,null,["data",2,null,null]]],"candidates":[["days",1,5,3608],["days",2,5,3280],["days",3,4,4416],["days",4,5,3736],["days",5,5,3536],["days",6,5,3360],["days",7,4,4632],["days",8,4,4416],["days",9,5,3960],["days",10,5,3736],["days",11,5,3544],["days",12,5,3384],["days",13,5,3256],["days",14,5,3160],["days",15,5,3096],["days",16,5,3064],["days",17,5,3064],["days",18,5,3648],["days",19,5,3448],["days",20,5,3288],["days",21,5,3168],["days",22,5,3096],["days",23,5,3064],["days",24,5,3072],["days",25,5,3136],["days",26,5,3264],["days",27,5,3456],["days",28,5,3712],["days",29,5,4032],["data",1,5,3654],["data",2,5,3542],["data",3,5,3464]],"count":4,"computed":4536,"hits":31813}}},"HK_MO-DATA_PACK":{"data":["1GB","3GB","5GB","10GB","20GB","30GB","50GB"],"days":[3,5,7,10,15,30],"prices":[[516,564,624,672,720,780],[984,1236,1392,1548,1704,1968],[1704,1860,2064,2220,2376,2688],[3000,3108,3312,3516,3720,4140],[5952,6204,6720,6984,7236,7656],[8016,8376,8892,9408,9936,10452],[13188,13548,14220,14736,15516,16548]],"plans":{"SHOPEE":{"tree":["data",3,null,null],"candidates":[["days",1,4,650],["days",2,4,500],["days",3,4,450],["days",4,4,500],["days",5,4,650],["data",1,3,684],["data",2,3,612],["data",3,2,900],["data",4,3,612],["data",5,3,612],["data",6,3,684]],"count":2,"computed":577,"hits":1218},"LAZADA":{"tree":null,"candidates":[],"count":1,"computed":1,"hits":0},"WEBSITE":{"tree":null,"candidates":[],"count":1,"computed":1,"hits":0},"SHOPEE5":{"tree":["data",2,null,["data",4,null,null]],"candidates":[["days",1,5,450],["days",2,4,500],["days",3,4,450],["days",4,4,500],["days",5,5,450],["data",1,3,684],["data",2,3,612],["data",3,4,450],["data",4,3,612],["data",5,3,612],["data",6,4,468]],"count":3,"computed":588,"hits":1509},"SHOPEE7":{"tree":["data",3,null,null],"candidates":[["days",1,4,650],["days",2,4,500],["days",3,4,450],["days",4,4,500],["days",5,4,650],["data",1,3,684],["data",2,3,612],["data",3,2,900],["data",4,3,612],["data",5,3,612],["data",6,3,684]],"count":2,"computed":558,"hits":991}}},"SG-DAILY_PACK":{"data":["1GB","2GB","3GB","Unlimited"],"days":[1,2,3,4,5,6,7,8,9,10,12,15,20,25,30],"prices":[[468,840,1176,1536,1764,2124,2340,2748,3096,3444,4128,5016,6684,8352,10020],[888,1476,1848,2460,3072,3684,4296,4716,5304,5892,7080,8472,11304,14124,16956],[936,1764,2508,3336,4056,5016,5844,6492,7296,8112,9732,12156,16212,20268,23580],[1620,2748,3984,4908,6144,7368,8604,9828,11052,12288,14736,18432,24564,30708,36852]],"plans":{"SHOPEE":{"tree":["days",2,null,["days",5,null,["days",8,null,["data",2,null,null]]]],"candidates":[["days",1,5,800],["days",2,5,744],["days",3,5,864],["days",4,5,776],["days",5,5,744],["days",6,6,624],["days",7,6,608],["days",8,5,744],["days",9,5,744],["days",10,5,776],["days",11,6,624],["days",12,5,744],["days",13,5,784],["days",14,6,656],["data",1,5,806],["data",2,6,612],["data",3,5,860]],"count":5,"computed":1166,"hits":5375},"LAZADA":{"tree":null,"candidates":[],"count":1,"computed":1,"hits":0},"WEBSITE":{"tree":null,"candidates":[],"count":1,"computed":1,"hits":0},"SHOPEE5":{"tree":["days",7,["data",1,null,["days",3,null,null]],["days",10,null,["data",2,null,null]]],"candidates":[["days",1,6,648],["days",2,6,712],["days",3,6,648],["days",4,7,576],["days",5,6,704],["days",6,6,630],["days",7,6,618],["days",8,7,526],["days",9,6,626],["days",10,6,618],["days",11,6,694],["days",12,7,546],["days",13,6,626],["days",14,6,780],["data",1,6,626],["data",2,6,648],["data",3,6,666]],"count":6,"computed":1194,"hits":6447},"SHOPEE7":{"tree":["days",5,["data",2,null,null],["days",8,null,["data",2,null,null]]],"candidates":[["days",1,5,800],["days",2,5,744],["days",3,5,840],["days",4,5,776],["days",5,5,736],["days",6,5,752],["days",7,5,776],["days",8,5,736],["days",9,5,738],["days",10,5,776],["days",11,5,840],["days",12,5,736],["days",13,5,776],["days",14,5,848],["data",1,5,788],["data",2,6,600],["data",3,5,842]],"count":5,"computed":1124,"hits":4471}}},"SG-DATA_PACK":{"data":["1GB","3GB","5GB","10GB","20GB","30GB","50GB"],"days":[3,5,7,10,15,30],"prices":[[888,936,984,1008,1032,1080],[1152,1272,1476,1572,1668,1872],[1968,2064,2256,2304,2460,2700],[3096,3288,3540,3828,4080,4428],[5892,6144,6384,6876,7368,7860],[8844,9336,9828,10320,10812,11304],[13272,14244,14988,16116,16704,17688]],"plans":{"SHOPEE":{"tree":["data",3,null,null],"candidates":[["days",1,4,650],["days",2,4,500],["days",3,4,450],["days",4,4,500],["days",5,4,650],["data",1,3,684],["data",2,3,612],["data",3,2,900],["data",4,2,900],["data",5,3,612],["data",6,3,684]],"count":2,"computed":567,"hits":1074},"LAZADA":{"tree":null,"candidates":[],"count":1,"computed":1,"hits":0},"WEBSITE":{"tree":null,"candidates":[],"count":1,"computed":1,"hits":0},"SHOPEE5":{"tree":["data",4,null,null],"candidates":[["days",1,4,650],["days",2,4,500],["days",3,4,450],["days",4,4,500],["days",5,4,650],["data",1,3,684],["data",2,3,612],["data",3,3,612],["data",4,2,900],["data",5,3,612],["data",6,3,684]],"count":2,"computed":572,"hits":1295},"SHOPEE7":{"tree":["data",3,null,null],"candidates":[["days",1,4,650],["days",2,4,500],["days",3,4,450],["days",4,4,500],["days",5,4,650],["data",1,3,684],["data",2,3,612],["data",3,2,900],["data",4,2,900],["data",5,3,612],["data",6,3,684]],"count":2,"computed":537,"hits":888}}},"TH-DAILY_PACK":{"data":["1GB","2GB","3GB","Unlimited"],"days":[1,2,3,4,5,6,7,8,9,10,12,15,20,25,30],"prices":[[468,840,1176,1536,1764,2124,2340,2748,3096,3444,4128,5016,6684,8352,10020],[888,1476,1848,2460,3072,3684,4296,4716,5304,5892,7080,8472,11304,14124,16956],[936,1764,2508,3336,4056,5016,5844,6492,7296,8112,9732,12156,16212,20268,23580],[1620,2748,3984,4908,6144,7368,8604,9828,11052,12288,14736,18432,24564,30708,36852]],"plans":{"SHOPEE":{"tree":["days",2,null,["days",5,null,["days",8,null,["data",2,null,null]]]],"candidates":[["days",1,5,800],["days",2,5,744],["days",3,5,864],["days",4,5,776],["days",5,5,744],["days",6,6,624],["days",7,6,608],["days",8,5,744],["days",9,5,744],["days",10,5,776],["days",11,6,624],["days",12,5,744],["days",13,5,784],["days",14,6,656],["data",1,5,806],["data",2,6,612],["data",3,5,860]],"count":5,"computed":1166,"hits":5375},"LAZADA":{"tree":null,"candidates":[],"count":1,"computed":1,"hits":0},"WEBSITE":{"tree":null,"candidates":[],"count":1,"computed":1,"hits":0},"SHOPEE5":{"tree":["days",7,["data",1,null,["days",3,null,null]],["days",10,null,["data",2,null,null]]],"candidates":[["days",1,6,648],["days",2,6,712],["days",3,6,648],["days",4,7,576],["days",5,6,704],["days",6,6,630],["days",7,6,618],["days",8,7,526],["days",9,6,626],["days",10,6,618],["days",11,6,694],["days",12,7,546],["days",13,6,626],["days",14,6,780],["data",1,6,626],["data",2,6,648],["data",3,6,666]],"count":6,"computed":1194,"hits":6447},"SHOPEE7":{"tree":["days",5,["data",2,null,null],["days",8,null,["data",2,null,null]]],"candidates":[["days",1,5,800],["days",2,5,744],["days",3,5,840],["days",4,5,776],["days",5,5,736],["days",6,5,752],["days",7,5,776],["days",8,5,736],["days",9,5,738],["days",10,5,776],["days",11,5,840],["days",12,5,736],["days",13,5,776],["days",14,5,848],["data",1,5,788],["data",2,6,600],["data",3,5,842]],"count":5,"computed":1124,"hits":4471}}},"TH-DATA_PACK":{"data":["1GB","3GB","5GB","10GB","20GB","30GB","50GB"],"days":[3,5,7,10,15,30],"prices":[[888,936,984,1008,1032,1080],[1152,1272,1476,1572,1668,1872],[1968,2064,2256,2304,2460,2700],[3096,3288,3540,3828,4080,4428],[5892,6144,6384,6876,7368,7860],[8844,9336,9828,10320,10812,11304],[13272,14244,14988,16116,16704,17688]],"plans":{"SHOPEE":{"tree":["data",3,null,null],"candidates":[["days",1,4,650],["days",2,4,500],["days",3,4,450],["days",4,4,500],["days",5,4,650],["data",1,3,684],["data",2,3,612],["data",3,2,900],["data",4,2,900],["data",5,3,612],["data",6,3,684]],"count":2,"computed":567,"hits":1074},"LAZADA":{"tree":null,"candidates":[],"count":1,"computed":1,"hits":0},"WEBSITE":{"tree":null,"candidates":[],"count":1,"computed":1,"hits":0},"SHOPEE5":{"tree":["data",4,null,null],"candidates":[["days",1,4,650],["days",2,4,500],["days",3,4,450],["days",4,4,500],["days",5,4,650],["data",1,3,684],["data",2,3,612],["data",3,3,612],["data",4,2,900],["data",5,3,612],["data",6,3,684]],"count":2,"computed":572,"hits":1295},"SHOPEE7":{"tree":["data",3,null,null],"candidates":[["days",1,4,650],["days",2,4,500],["days",3,4,450],["days",4,4,500],["days",5,4,650],["data",1,3,684],["data",2,3,612],["data",3,2,900],["data",4,2,900],["data",5,3,612],["data",6,3,684]],"count":2,"computed":537,"hits":888}}},"VN-DAILY_PACK":{"data":["1GB","2GB","3GB","Unlimited"],"days":[1,2,3,4,5,6,7,8,9,10,12,15,20,25,30],"prices":[[720,1164,1620,1968,2316,2772,3240,3576,4020,4476,5364,6480,8340,10416,12504],[1056,1668,2496,3336,3984,4776,5568,6240,7020,7728,9180,11484,15312,18948,22740],[1440,2424,3408,4248,5304,6372,7164,8184,9204,10236,12276,15348,20460,25584,30696],[2652,5004,6144,7584,9288,10464,11940,13644,15348,17052,19548,24444,32292,40164,48204]],"plans":{"SHOPEE":{"tree":["days",9,["data",3,["days",4,null,null],null],["days",12,null,null]],"candidates":[["days",1,5,800],["days",2,6,712],["days",3,5,864],["days",4,5,776],["days",5,6,672],["days",6,6,624],["days",7,6,616],["days",8,5,744],["days",9,5,738],["days",10,6,608],["days",11,6,624],["days",12,5,738],["days",13,6,616],["days",14,6,656],["data",1,5,860],["data",2,6,606],["data",3,5,806]],"count":5,"computed":1152,"hits":5389},"LAZADA":{"tree":null,"candidates":[],"count":1,"computed":1,"hits":0},"WEBSITE":{"tree":null,"candidates":[],"count":1,"computed":1,"hits":0},"SHOPEE5":{"tree":["days",7,["data",3,["days",3,null,null],null],["days",10,null,["data",2,null,null]]],"candidates":[["days",1,6,648],["days",2,6,728],["days",3,6,656],["days",4,7,576],["days",5,6,704],["days",6,6,648],["days",7,6,618],["days",8,7,526],["days",9,7,530],["days",10,6,618],["days",11,6,680],["days",12,7,546],["days",13,6,626],["days",14,7,554],["data",1,6,662],["data",2,6,632],["data",3,6,626]],"count":6,"computed":1187,"hits":6430},"SHOPEE7":{"tree":["days",12,["data",2,["days",6,null,null],["days",5,null,null]],null],"candidates":[["days",1,5,800],["days",2,5,744],["days",3,5,840],["days",4,5,776],["days",5,5,736],["days",6,5,752],["days",7,5,776],["days",8,5,736],["days",9,5,738],["days",10,5,768],["days",11,5,840],["days",12,5,728],["days",13,5,760],["days",14,5,840],["data",1,5,842],["data",2,6,600],["data",3,5,806]],"count":5,"computed":1111,"hits":4444}}},"VN-DATA_PACK":{"data":["1GB","3GB","5GB","10GB","20GB","30GB","50GB"],"days":[3,5,7,10,15,30],"prices":[[756,828,912,984,1056,1140],[1776,1968,2124,2352,2496,2652],[2880,3036,3180,3336,3564,3792],[4392,4776,5232,5532,5916,6288],[8712,9324,9852,10380,10992,11520],[12204,12888,13644,14400,15156,15768],[18192,19548,20844,22128,23340,24636]],"plans":{"SHOPEE":{"tree":["data",3,null,null],"candidates":[["days",1,4,650],["days",2,4,500],["days",3,4,450],["days",4,4,500],["days",5,4,650],["data",1,3,684],["data",2,3,612],["data",3,2,900],["data",4,3,612],["data",5,3,612],["data",6,3,684]],"count":2,"computed":581,"hits":1190},"LAZADA":{"tree":null,"candidates":[],"count":1,"computed":1,"hits":0},"WEBSITE":{"tree":null,"candidates":[],"count":1,"computed":1,"hits":0},"SHOPEE5":{"tree":["data",2,null,["data",4,null,null]],"candidates":[["days",1,5,450],["days",2,4,500],["days",3,4,450],["days",4,5,372],["days",5,5,450],["data",1,3,684],["data",2,3,612],["data",3,4,450],["data",4,3,612],["data",5,3,612],["data",6,4,468]],"count":3,"computed":588,"hits":1445},"SHOPEE7":{"tree":["data",3,null,null],"candidates":[["days",1,4,650],["days",2,4,500],["days",3,4,450],["days",4,4,500],["days",5,4,650],["data",1,3,684],["data",2,3,612],["data",3,2,900],["data",4,3,612],["data",5,3,612],["data",6,3,684]],"count":2,"computed":550,"hits":917}}}},"scenarios":{"SHOPEE":{"maxTiers":2,"maxSkus":50,"groupingPriceRatio":6,"maxPriceRatio":7},"LAZADA":{"maxTiers":2,"maxSkus":60,"groupingPriceRatio":null,"maxPriceRatio":null},"WEBSITE":{"maxTiers":null,"maxSkus":null,"groupingPriceRatio":null,"maxPriceRatio":null},"SHOPEE5":{"maxTiers":2,"maxSkus":50,"groupingPriceRatio":5,"maxPriceRatio":7},"SHOPEE7":{"maxTiers":2,"maxSkus":50,"groupingPriceRatio":7,"maxPriceRatio":7}},"total":570}</script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const { groups, scenarios, total, totals } = JSON.parse($('catalogue').textContent);
+      const palette = [
+        ['#076e5b', '#ace8d6'],
+        ['#2957a4', '#c3dcff'],
+        ['#91520d', '#ffdf9d'],
+        ['#7042a5', '#e1d0fc'],
+        ['#a23652', '#ffc7d2'],
+        ['#536916', '#deeeac'],
+      ];
+      const neutral = ['#536c70', '#e4edec'];
+      const fmt = (sen) => (sen / 100).toFixed(2);
+      const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+      let channel = 'SHOPEE',
+        group,
+        plan,
+        rule,
+        steps = [],
+        tiles,
+        at = 0,
+        playing = false,
+        clock,
+        sweep,
+        rows,
+        cols,
+        leaves,
+        active;
+      function block(t, b, l, r, tree) {
+        const prices = group.prices.slice(t, b).flatMap((row) => row.slice(l, r));
+        const min = Math.min(...prices),
+          max = Math.max(...prices);
+        const node = { t, b, l, r, min, max, count: prices.length, ratio: max / min };
+        if (tree) {
+          const [axis, i, x, y] = tree;
+          node.axis = axis;
+          node.i = i;
+          node.kids =
+            axis === 'days'
+              ? [block(t, b, l, i, x), block(t, b, i, r, y)]
+              : [block(t, i, l, r, x), block(i, b, l, r, y)];
+        } else {
+          node.index = leaves.length;
+          node.name = String.fromCharCode(65 + node.index);
+          leaves.push(node);
+        }
+        return node;
+      }
+      function boundary(axis, i) {
+        const a = axis === 'days' ? group.days : group.data;
+        return axis === 'days' ? 'after day ' + a[i - 1] : 'after ' + a[i - 1];
+      }
+      function reason(b) {
+        const errors = [];
+        if (rule.maxSkus && b.count > rule.maxSkus)
+          errors.push(b.count + ' SKUs exceed ' + rule.maxSkus);
+        if (rule.groupingPriceRatio && b.ratio > rule.groupingPriceRatio)
+          errors.push(b.ratio.toFixed(2) + '× exceeds the ' + rule.groupingPriceRatio + '× target');
+        return errors.join(' and ');
+      }
+      function setup() {
+        pause();
+        at = 0;
+        leaves = [];
+        tiles = [];
+        const key = channel + (channel === 'SHOPEE' ? $('ratio').value : '');
+        group = groups[$('country').value + '-' + $('type').value];
+        plan = group.plans[key];
+        rule = scenarios[key];
+        rows = group.data.length;
+        cols = group.days.length;
+        document
+          .querySelectorAll('[data-channel]')
+          .forEach((b) => b.setAttribute('aria-pressed', b.dataset.channel === channel));
+        $('ratioLabel').hidden = channel !== 'SHOPEE';
+        const root = block(0, rows, 0, cols, plan.tree);
+        const name = $('country').selectedOptions[0].text;
+        const label = $('type').value === 'DAILY_PACK' ? 'daily passes' : 'standard plans';
+        const pages = plural(plan.count, 'listing');
+        const intro =
+          rows +
+          ' data options × ' +
+          cols +
+          ' durations. Each cell is one provider product, priced in MYR.';
+        steps = [
+          {
+            title: name + ' · ' + root.count + ' ' + label,
+            chapter: 'Build the grid',
+            text: intro,
+            parts: [root],
+          },
+        ];
+        steps.push({
+          title: root.kids ? 'Why one listing fails' : 'One listing fits',
+          chapter: 'Check the rules',
+          text:
+            'RM' +
+            fmt(root.max) +
+            ' ÷ RM' +
+            fmt(root.min) +
+            ' = ' +
+            root.ratio.toFixed(2) +
+            '×. ' +
+            (root.kids
+              ? reason(root) + '.'
+              : 'All combinations exist and meet this channel’s limits. No split is needed.'),
+          parts: [root],
+          check: true,
+        });
+        if (root.kids) {
+          steps.push({
+            title: 'Compare ' + plan.candidates.length + ' possible first cuts',
+            chapter: 'Dynamic programming',
+            text: 'Solve both sides of each cut. Reuse cached rectangles, then choose the fewest listings. Break ties by balancing SKU counts.',
+            compare: true,
+            parts: [root],
+          });
+          let parts = [root];
+          while (parts.some((p) => p.kids)) {
+            const item = parts.find((p) => p.kids);
+            const [left, right] = item.kids;
+            parts = parts.flatMap((p) => (p === item ? p.kids : [p]));
+            const remaining = parts.filter((p) => p.kids).length;
+            steps.push({
+              title: 'Split ' + boundary(item.axis, item.i),
+              chapter:
+                'Cut ' +
+                (parts.length - 1) +
+                ' of ' +
+                (plan.count - 1) +
+                ' · ' +
+                (item.axis === 'days' ? 'Duration' : 'Data allowance'),
+              text:
+                item.count +
+                ' SKUs become ' +
+                left.count +
+                ' + ' +
+                right.count +
+                '. ' +
+                (remaining
+                  ? plural(remaining, 'block') +
+                    ' still ' +
+                    (remaining === 1 ? 'needs' : 'need') +
+                    ' a split. ' +
+                    reason(parts.find((p) => p.kids)) +
+                    '.'
+                  : 'Every block now has a complete data × days grid within the limits.'),
+              parts,
+              cut: item,
+            });
+          }
+        }
+        steps.push({
+          title: root.count + ' products → ' + pages,
+          chapter: 'Validated result',
+          text:
+            'Each SKU appears exactly once. The largest listing has ' +
+            Math.max(...leaves.map((b) => b.count)) +
+            ' SKUs. ' +
+            (channel === 'SHOPEE'
+              ? 'Across all destinations, a ' +
+                rule.groupingPriceRatio +
+                '× target gives ' +
+                totals[key] +
+                ' listings.'
+              : 'All ' +
+                total +
+                ' products fit into ' +
+                totals[key] +
+                ' listings across five destinations.'),
+          parts: leaves,
+          final: true,
+        });
+        $('limits').innerHTML = [
+          ['SKU cap', rule.maxSkus ?? 'None'],
+          ['Price cap', rule.maxPriceRatio ? rule.maxPriceRatio + '×' : 'None'],
+          ['Target', rule.groupingPriceRatio ? rule.groupingPriceRatio + '×' : 'None'],
+        ]
+          .map(([k, v]) => '<div><small>' + k + '</small><b>' + v + '</b></div>')
+          .join('');
+        $('scope').innerHTML =
+          '<b>' +
+          total +
+          ' products</b> &nbsp; / &nbsp; 10 base groups &nbsp; / &nbsp; <b>' +
+          totals[key] +
+          ' listings</b> across this channel';
+        $('days').innerHTML = group.days
+          .map(
+            (d, i) =>
+              '<span style="left:' +
+              (i / cols) * 100 +
+              '%;width:' +
+              100 / cols +
+              '%">' +
+              d +
+              '</span>',
+          )
+          .join('');
+        $('labels').innerHTML = group.data.map((d) => '<div>' + d + '</div>').join('');
+        $('matrix').replaceChildren();
+        for (let r = 0; r < rows; r++)
+          for (let c = 0; c < cols; c++) {
+            const tile = document.createElement('div');
+            const price = fmt(group.prices[r][c]);
+            tile.className = 'tile';
+            tile.style.setProperty('--lag', (r + c) * 14 + 'ms');
+            tile.textContent = price;
+            tile.style.fontSize = cols > 20 ? 'clamp(8px,.86cqw,12px)' : 'clamp(10px,1.25cqw,15px)';
+            tile.title = group.data[r] + ' · ' + plural(group.days[c], 'day') + ' · RM' + price;
+            tile.onpointerenter = () => {
+              $('detail').textContent = tile.title;
+            };
+            tile.onpointerleave = () => {
+              $('detail').textContent = active.hint;
+            };
+            $('matrix').append(tile);
+            tiles.push({ tile, r, c });
+          }
+        document.querySelector('.chart').style.minWidth =
+          cols > 20 ? '1100px' : cols > 10 ? '770px' : '475px';
+        $('timeline').replaceChildren(
+          ...steps.map((s, i) => {
+            const b = document.createElement('button');
+            b.title = s.title;
+            b.setAttribute('aria-label', s.title);
+            b.onclick = () => go(i);
+            return b;
+          }),
+        );
+        render();
+      }
+      function pos(percent, offset = 0) {
+        return 'calc(' + percent + '% + ' + offset + 'px)';
+      }
+      function layout(b) {
+        const x = (b.l / cols) * 100,
+          y = (b.t / rows) * 100,
+          w = ((b.r - b.l) / cols) * 100,
+          h = ((b.b - b.t) / rows) * 100;
+        const gap = cols > 20 ? 3 : 5;
+        return { x, y, w, h, gap };
+      }
+      function drawCut(b, axis, i) {
+        let line = $('cut');
+        if (!line) {
+          line = document.createElement('div');
+          line.id = 'cut';
+          $('matrix').append(line);
+        }
+        const { x, y, w, h } = layout(b),
+          vertical = axis === 'days';
+        line.className = vertical ? 'v' : 'h';
+        Object.assign(line.style, {
+          left: vertical ? pos((i / cols) * 100, -1.5) : x + '%',
+          top: vertical ? y + '%' : pos((i / rows) * 100, -1.5),
+          height: vertical ? h + '%' : '3px',
+          width: vertical ? '3px' : w + '%',
+        });
+      }
+      function highlight(b) {
+        for (const item of tiles) item.tile.style.opacity = !b || item.block === b ? '1' : '.24';
+      }
+      function render() {
+        clearInterval(sweep);
+        const frame = steps[at];
+        active = frame;
+        const parts = frame.parts;
+        $('chapter').textContent = frame.chapter;
+        $('heading').textContent = frame.title;
+        $('story').textContent = frame.text;
+        $('position').textContent = at + 1 + ' / ' + steps.length;
+        $('prev').disabled = at === 0;
+        $('next').disabled = $('finish').disabled = at === steps.length - 1;
+        Array.from($('timeline').children).forEach((b, i) => {
+          b.className = i < at ? 'done' : '';
+          b.setAttribute('aria-current', i === at ? 'step' : 'false');
+        });
+        $('matrix')
+          .querySelectorAll('.block,#cut')
+          .forEach((e) => e.remove());
+        $('blocks').replaceChildren();
+        highlight(null);
+        frame.hint = frame.final
+          ? 'Hover a listing to isolate its products.'
+          : 'Hover any cell to inspect its price.';
+        $('detail').textContent = frame.hint;
+        $('counter').textContent = frame.final
+          ? rows * cols + ' / ' + rows * cols + ' covered · 0 duplicates'
+          : frame.compare
+            ? plan.computed + ' solved · ' + plan.hits + ' cache hits'
+            : plural(parts.length, 'block') +
+              ' · ' +
+              plural(parts.filter((p) => !p.kids).length, 'valid listing');
+        for (const b of parts) {
+          const { x, y, w, h, gap } = layout(b);
+          const [ink, bg] = b.kids ? neutral : palette[b.index % palette.length];
+          const box = document.createElement('div');
+          box.className = 'block';
+          box.style.setProperty('--c', ink);
+          Object.assign(box.style, {
+            left: pos(x, gap),
+            top: pos(y, gap),
+            width: pos(w, -2 * gap),
+            height: pos(h, -2 * gap),
+          });
+          if (!b.kids) box.innerHTML = '<b>' + b.name + '</b>';
+          $('matrix').append(box);
+          const dx = b.r - b.l,
+            dy = b.b - b.t;
+          for (const item of tiles) {
+            const { r, c, tile } = item;
+            if (r < b.t || r >= b.b || c < b.l || c >= b.r) continue;
+            item.block = b;
+            const edge = gap + 2;
+            const extreme = frame.check && [b.min, b.max].includes(group.prices[r][c]);
+            Object.assign(tile.style, {
+              left: pos((c / cols) * 100, edge - ((c - b.l) * 2 * edge) / dx + 1.5),
+              top: pos((r / rows) * 100, edge - ((r - b.t) * 2 * edge) / dy + 1.5),
+              width: pos(100 / cols, (-2 * edge) / dx - 3),
+              height: pos(100 / rows, (-2 * edge) / dy - 3),
+              backgroundColor: extreme ? '#ffe0ce' : bg,
+              color: extreme ? '#9b3515' : ink,
+              boxShadow: extreme ? 'inset 0 0 0 2px #d46137' : '',
+            });
+          }
+          if (!frame.compare) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.style.setProperty('--c', ink);
+            card.innerHTML =
+              '<span class="key">' +
+              (b.name ?? '…') +
+              '</span><strong>' +
+              b.count +
+              ' SKUs</strong><br><small>RM ' +
+              fmt(b.min) +
+              ' – ' +
+              fmt(b.max) +
+              '</small><br><b class="' +
+              (b.kids ? 'bad' : 'good') +
+              '">' +
+              b.ratio.toFixed(2) +
+              '× &nbsp; ' +
+              (b.kids ? 'Split needed' : '✓ Valid') +
+              '</b>';
+            card.tabIndex = 0;
+            card.onpointerenter = card.onfocus = () => {
+              highlight(b);
+              card.classList.add('active');
+              $('detail').textContent =
+                group.data.slice(b.t, b.b).join(' / ') +
+                ' · Days ' +
+                group.days.slice(b.l, b.r).join(', ');
+            };
+            card.onpointerleave = card.onblur = () => {
+              highlight(null);
+              card.classList.remove('active');
+              $('detail').textContent = frame.hint;
+            };
+            $('blocks').append(card);
+          }
+        }
+        if (frame.cut) {
+          const { axis, i, kids } = frame.cut;
+          drawCut(frame.cut, axis, i);
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const vertical = axis === 'days';
+            $('cut').animate(
+              [{ transform: vertical ? 'scaleY(0)' : 'scaleX(0)' }, { transform: 'none' }],
+              { duration: 450, easing: 'ease-out' },
+            );
+            for (const { tile, block } of tiles) {
+              if (!kids.includes(block)) continue;
+              const shift = block === kids[0] ? -4 : 4;
+              tile.animate(
+                [
+                  { transform: 'none' },
+                  {
+                    transform: vertical
+                      ? 'translateX(' + shift + 'px)'
+                      : 'translateY(' + shift + 'px)',
+                  },
+                  { transform: 'none' },
+                ],
+                { duration: 720, easing: 'ease-in-out' },
+              );
+            }
+          }
+        }
+        if (frame.compare) {
+          const options = plan.candidates;
+          const best = options.findIndex((o) => o[0] === plan.tree[0] && o[1] === plan.tree[1]);
+          let i = playing ? (frame.resumeAt ?? 0) : best;
+          function show(index) {
+            if (playing) frame.resumeAt = index;
+            const [axis, j, n, score] = options[index];
+            drawCut(parts[0], axis, j);
+            $('detail').textContent = frame.hint =
+              'First cut ' + (index + 1) + ' / ' + options.length + ' · ' + boundary(axis, j);
+            $('blocks').innerHTML =
+              '<div class="card"><strong>Candidate</strong><br>' +
+              plural(n, 'listing') +
+              ' after all cuts</div><div class="card"><strong>Balance score · ' +
+              score +
+              '</strong><br>Sum of squared SKU counts · lower wins</div><div class="card good"><strong>Chosen · ' +
+              plural(plan.count, 'listing') +
+              '</strong><br>First split ' +
+              boundary(plan.tree[0], plan.tree[1]) +
+              '</div>';
+          }
+          show(i);
+          if (playing)
+            sweep = setInterval(
+              () => {
+                if (++i >= options.length) {
+                  clearInterval(sweep);
+                  show(best);
+                  delete frame.resumeAt;
+                } else show(i);
+              },
+              4300 / options.length / Number($('speed').value),
+            );
+        }
+        updatePlay();
+      }
+      function updatePlay() {
+        $('play').textContent = playing
+          ? 'Ⅱ  Pause'
+          : at === steps.length - 1
+            ? '↻  Replay'
+            : '▶  Play';
+      }
+      function pause() {
+        playing = false;
+        clearTimeout(clock);
+        clearInterval(sweep);
+        updatePlay();
+      }
+      function go(n) {
+        pause();
+        for (const frame of steps) delete frame.resumeAt;
+        at = Math.max(0, Math.min(n, steps.length - 1));
+        render();
+      }
+      function schedule() {
+        clearTimeout(clock);
+        if (at === steps.length - 1) {
+          pause();
+          return;
+        }
+        clock = setTimeout(
+          () => {
+            at++;
+            render();
+            schedule();
+          },
+          (steps[at].compare ? 6200 : steps[at].cut ? 3000 : 3900) / Number($('speed').value),
+        );
+      }
+      function toggle() {
+        if (playing) {
+          pause();
+          return;
+        }
+        if (at === steps.length - 1) at = 0;
+        playing = true;
+        render();
+        schedule();
+      }
+      $('play').onclick = toggle;
+      $('next').onclick = () => go(at + 1);
+      $('prev').onclick = () => go(at - 1);
+      $('reset').onclick = () => go(0);
+      $('finish').onclick = () => go(steps.length - 1);
+      $('speed').onchange = () => {
+        if (playing) {
+          render();
+          schedule();
+        }
+      };
+      for (const el of [$('country'), $('type'), $('ratio')]) el.onchange = setup;
+      document.querySelectorAll('[data-channel]').forEach(
+        (b) =>
+          (b.onclick = () => {
+            channel = b.dataset.channel;
+            setup();
+          }),
+      );
+      $('full').onclick = async () => {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      };
+      document.onfullscreenchange = () => {
+        $('full').textContent = document.fullscreenElement ? 'Exit full screen' : '⛶  Full screen';
+      };
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'SELECT' || e.ctrlKey || e.altKey || e.metaKey) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          toggle();
+        }
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          go(at + 1);
+        }
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          go(at - 1);
+        }
+        if (e.key.toLowerCase() === 'r') go(0);
+      });
+      setup();
+    </script>
+  </body>
+</html>

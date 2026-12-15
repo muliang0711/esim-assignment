@@ -1,0 +1,249 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Channel {
+  WEBSITE
+  SHOPEE
+  LAZADA
+}
+
+enum ProductType {
+  DAILY_PACK
+  DATA_PACK
+}
+
+enum ListingStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+}
+
+model ProviderProduct {
+  id              String      @id @default(uuid()) @db.Uuid
+  productCode     String      @unique
+  productName     String
+  destination     String
+  countryCodeList String[]
+  productType     ProductType
+  usagePeriod     Int
+  validityPeriod  Int
+  dataLimited     Boolean
+  dataTotal       Int?
+  dataUnit        String?
+  highSpeed       String?
+  netPrice        Decimal     @db.Decimal(28, 2)
+  activeType      String
+  ruleDesc        String
+  isActive        Boolean     @default(true)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  variations      Variation[]
+
+  @@index([destination, productType])
+}
+
+model Listing {
+  id                String        @id @default(uuid()) @db.Uuid
+  channel           Channel
+  title             String
+  destination       String
+  productType       ProductType
+  externalListingId String?
+  status            ListingStatus @default(DRAFT)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  variations        Variation[]
+
+  @@unique([channel, externalListingId])
+  @@index([channel, destination, productType])
+}
+
+model Variation {
+  orderItems          OrderItem[]
+  id                  String          @id @default(uuid()) @db.Uuid
+  listingId           String          @db.Uuid
+  providerProductId   String          @db.Uuid
+  listing             Listing         @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  providerProduct     ProviderProduct @relation(fields: [providerProductId], references: [id], onDelete: Restrict)
+  sku                 String          @unique
+  externalVariationId String?
+  overridePrice       Decimal?        @db.Decimal(28, 2)
+  isActive            Boolean         @default(true)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  @@unique([listingId, providerProductId])
+  @@unique([listingId, externalVariationId])
+  @@index([providerProductId])
+}
+
+model PricingConfig {
+  id               Int      @id @default(1)
+  exchangeRate     Decimal  @default(4.00) @db.Decimal(14, 6)
+  markupMultiplier Decimal  @default(1.50) @db.Decimal(14, 6)
+  updatedAt        DateTime @updatedAt
+}
+
+enum UnitStatus {
+  MANUAL_REVIEW
+  PENDING
+  PROCESSING
+  ISSUED
+  FAILED
+}
+
+model Order {
+  settlements     Settlement[]
+  id              String       @id @default(uuid()) @db.Uuid
+  channel         Channel
+  externalOrderId String
+  requestHash     String
+  totalAmount     Decimal      @db.Decimal(28, 2)
+  createdAt       DateTime     @default(now())
+  items           OrderItem[]
+
+  @@unique([channel, externalOrderId])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id          String     @id @default(uuid()) @db.Uuid
+  orderId     String     @db.Uuid
+  order       Order      @relation(fields: [orderId], references: [id])
+  variationId String     @db.Uuid
+  variation   Variation  @relation(fields: [variationId], references: [id])
+  productCode String
+  productName String
+  sku         String
+  quantity    Int
+  unitPrice   Decimal    @db.Decimal(28, 2)
+  units       EsimUnit[]
+
+  @@unique([orderId, variationId])
+  @@index([variationId])
+}
+
+model EsimUnit {
+  retryCount        Int            @default(0)
+  lookupCount       Int            @default(0)
+  nextRetryAt       DateTime?
+  lastAttemptAt     DateTime?
+  lastError         String?
+  leaseToken        String?        @db.Uuid
+  refunds           Refund[]
+  deliveryBlockedAt DateTime?
+  usageStatus       UsageStatus    @default(UNKNOWN)
+  activatedAt       DateTime?
+  usageUpdatedAt    DateTime?
+  id                String         @id @default(uuid()) @db.Uuid
+  orderItemId       String         @db.Uuid
+  orderItem         OrderItem      @relation(fields: [orderItemId], references: [id])
+  unitIndex         Int
+  idempotencyKey    String         @unique @default(uuid())
+  providerOrderNo   String?        @unique
+  costUsd           Decimal        @db.Decimal(28, 2)
+  exchangeRate      Decimal        @db.Decimal(14, 6)
+  status            UnitStatus     @default(PENDING)
+  failureCode       String?
+  iccid             String?        @unique
+  encryptedQrCode   String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  delivery          Delivery?
+  events            WebhookEvent[]
+
+  @@unique([orderItemId, unitIndex])
+  @@index([status, nextRetryAt])
+}
+
+model Delivery {
+  revokedAt   DateTime?
+  id          String    @id @default(uuid()) @db.Uuid
+  esimUnitId  String    @unique @db.Uuid
+  esimUnit    EsimUnit  @relation(fields: [esimUnitId], references: [id])
+  method      String    @default("MOCK")
+  deliveredAt DateTime  @default(now())
+}
+
+model WebhookEvent {
+  eventKey    String    @id
+  eventType   Int
+  code        String
+  providerKey String?
+  esimUnitId  String?   @db.Uuid
+  esimUnit    EsimUnit? @relation(fields: [esimUnitId], references: [id])
+  outcome     String
+  receivedAt  DateTime  @default(now())
+
+  @@index([esimUnitId])
+}
+
+enum UsageStatus {
+  UNKNOWN
+  NOT_ACTIVATED
+  INSTALLED
+  ACTIVATED
+  IN_USE
+  EXPIRED
+}
+
+enum RefundStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+enum ProviderCreditStatus {
+  NOT_REQUESTED
+  PENDING
+  RECORDED
+}
+
+model Refund {
+  id                   String               @id @default(uuid()) @db.Uuid
+  esimUnitId           String               @db.Uuid
+  esimUnit             EsimUnit             @relation(fields: [esimUnitId], references: [id])
+  channel              Channel
+  externalRefundId     String
+  reason               String
+  usageStatus          UsageStatus
+  buyerRefundMyr       Decimal              @db.Decimal(28, 2)
+  providerCreditUsd    Decimal?             @db.Decimal(28, 2)
+  creditExchangeRate   Decimal?             @db.Decimal(14, 6)
+  status               RefundStatus         @default(REQUESTED)
+  providerCreditStatus ProviderCreditStatus @default(NOT_REQUESTED)
+  requestedAt          DateTime             @default(now())
+  approvedAt           DateTime?
+  rejectedAt           DateTime?
+  completedAt          DateTime?
+  creditedAt           DateTime?
+
+  @@unique([channel, externalRefundId, esimUnitId])
+  @@index([esimUnitId])
+  @@index([requestedAt])
+}
+
+// Each reference identifies one complete payout snapshot, not an incremental fee.
+model Settlement {
+  id                String   @id @default(uuid()) @db.Uuid
+  orderId           String   @db.Uuid
+  order             Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  channel           Channel
+  referenceId       String
+  netAmountMyr      Decimal  @db.Decimal(28, 2)
+  platformFeeMyr    Decimal? @db.Decimal(28, 2)
+  includedRefundMyr Decimal  @default(0) @db.Decimal(28, 2)
+  settledAt         DateTime
+  recordedAt        DateTime @default(now())
+
+  @@unique([channel, referenceId])
+  @@unique([orderId, settledAt])
+}
